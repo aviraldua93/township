@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">township</title>
+  <desc id="desc">One coordinator dispatching workers in isolated worktrees through a gated merge queue.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a0a1a"/>
+      <stop offset="100%" stop-color="#0d1033"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="48%" r="58%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.22"/>
+      <stop offset="45%" stop-color="#8b5cf6" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#0d1033" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="busGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="nodeGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5" opacity="0.45"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <style>
+      @keyframes pulse { 0%,100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+      @keyframes dash-flow { 0% { stroke-dashoffset: 28; } 100% { stroke-dashoffset: 0; } }
+      @keyframes float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+      @keyframes ripple { 0% { r: 22; opacity: 0.45; } 100% { r: 62; opacity: 0; } }
+      @keyframes scan { 0% { transform: translateY(-210px); opacity: 0; } 12% { opacity: 0.12; } 88% { opacity: 0.12; } 100% { transform: translateY(210px); opacity: 0; } }
+      @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+      .scan-line { animation: scan 5s ease-in-out infinite; }
+      .flow { stroke-dasharray: 10 8; animation: dash-flow 1.1s linear infinite; }
+      .flow2 { stroke-dasharray: 8 10; animation: dash-flow 1.3s linear infinite; }
+      .float { animation: float 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .float-d1 { animation-delay: .35s; }
+      .float-d2 { animation-delay: .7s; }
+      .float-d3 { animation-delay: 1.05s; }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .pulse-d1 { animation-delay: .4s; }
+      .pulse-d2 { animation-delay: .8s; }
+      .pulse-d3 { animation-delay: 1.2s; }
+      .ripple { animation: ripple 2.8s ease-out infinite; }
+      .ripple2 { animation: ripple 2.8s ease-out .9s infinite; }
+      .blink { animation: blink 1s step-end infinite; }
+      .label { font-family: 'Segoe UI', system-ui, sans-serif; fill: #e5e7eb; }
+      .mono { font-family: 'Cascadia Code', 'Fira Code', monospace; fill: #94a3b8; }
+    </style>
+  </defs>
+
+  <rect width="800" height="400" fill="url(#bg)"/>
+  <rect width="800" height="400" fill="url(#halo)"/>
+  <rect width="800" height="400" fill="url(#grid)"/>
+  <rect class="scan-line" x="0" y="195" width="800" height="12" rx="2" fill="url(#busGrad)" opacity="0.10"/>
+
+  <path d="M 24 52 L 24 22 L 54 22" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.55"/>
+  <path d="M 746 22 L 776 22 L 776 52" fill="none" stroke="#8b5cf6" stroke-width="1.5" opacity="0.55"/>
+  <path d="M 24 348 L 24 378 L 54 378" fill="none" stroke="#22c55e" stroke-width="1.5" opacity="0.55"/>
+  <path d="M 746 378 L 776 378 L 776 348" fill="none" stroke="#3b82f6" stroke-width="1.5" opacity="0.55"/>
+
+  <text x="400" y="50" text-anchor="middle" font-family="'Segoe UI',system-ui,sans-serif" font-size="38" font-weight="900" letter-spacing="5" fill="url(#titleGrad)" filter="url(#glow)">township</text>
+  <text x="400" y="74" text-anchor="middle" class="mono" font-size="11" letter-spacing=".5">One coordinator. Many workers. Isolated worktrees, gated merges.<tspan class="blink">_</tspan></text>
+
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#glow)">
+    <path class="flow" d="M 233 177 C 282 142, 320 132, 360 150" stroke="#3b82f6" stroke-width="2.4" opacity="0.85"/>
+    <path class="flow" d="M 233 205 C 280 207, 320 205, 360 202" stroke="#8b5cf6" stroke-width="2.4" opacity="0.85"/>
+    <path class="flow" d="M 233 232 C 282 264, 320 272, 360 252" stroke="#22c55e" stroke-width="2.4" opacity="0.85"/>
+    <path class="flow2" d="M 448 150 C 490 150, 522 164, 552 184" stroke="#3b82f6" stroke-width="2.4" opacity="0.75"/>
+    <path class="flow2" d="M 448 202 C 490 204, 522 204, 552 204" stroke="#8b5cf6" stroke-width="2.4" opacity="0.75"/>
+    <path class="flow2" d="M 448 252 C 490 252, 522 235, 552 221" stroke="#22c55e" stroke-width="2.4" opacity="0.75"/>
+    <path class="flow" d="M 622 204 C 652 204, 682 204, 711 204" stroke="url(#busGrad)" stroke-width="3" opacity="0.8"/>
+  </g>
+
+  <g class="float">
+    <circle class="ripple" cx="168" cy="204" r="22" fill="none" stroke="#3b82f6" stroke-width="1.4"/>
+    <circle class="ripple2" cx="168" cy="204" r="22" fill="none" stroke="#8b5cf6" stroke-width="1.4"/>
+    <rect x="96" y="156" width="144" height="96" rx="20" fill="url(#nodeGrad)" stroke="#3b82f6" stroke-width="1.5" opacity="0.96"/>
+    <circle class="pulse" cx="122" cy="181" r="6" fill="#22c55e"/>
+    <text x="168" y="197" text-anchor="middle" class="label" font-size="18" font-weight="800">Coordinator</text>
+    <text x="168" y="219" text-anchor="middle" class="mono" font-size="10">ledger + dispatch</text>
+  </g>
+
+  <g class="float float-d1">
+    <rect x="352" y="112" width="104" height="52" rx="14" fill="#101827" stroke="#3b82f6" stroke-width="1.2"/>
+    <text x="404" y="135" text-anchor="middle" class="label" font-size="13" font-weight="700">Worker A</text>
+    <text x="404" y="151" text-anchor="middle" class="mono" font-size="9">worktree</text>
+    <circle class="pulse pulse-d1" cx="370" cy="128" r="4" fill="#22c55e"/>
+  </g>
+  <g class="float float-d2">
+    <rect x="352" y="176" width="104" height="52" rx="14" fill="#101827" stroke="#8b5cf6" stroke-width="1.2"/>
+    <text x="404" y="199" text-anchor="middle" class="label" font-size="13" font-weight="700">Worker B</text>
+    <text x="404" y="215" text-anchor="middle" class="mono" font-size="9">worktree</text>
+    <circle class="pulse pulse-d2" cx="370" cy="192" r="4" fill="#facc15"/>
+  </g>
+  <g class="float float-d3">
+    <rect x="352" y="240" width="104" height="52" rx="14" fill="#101827" stroke="#22c55e" stroke-width="1.2"/>
+    <text x="404" y="263" text-anchor="middle" class="label" font-size="13" font-weight="700">Worker C</text>
+    <text x="404" y="279" text-anchor="middle" class="mono" font-size="9">worktree</text>
+    <circle class="pulse pulse-d3" cx="370" cy="256" r="4" fill="#22c55e"/>
+  </g>
+
+  <g class="float float-d2">
+    <rect x="548" y="168" width="92" height="72" rx="16" fill="#111827" stroke="#8b5cf6" stroke-width="1.4"/>
+    <path d="M 571 188 H 617 M 571 204 H 617 M 571 220 H 617" stroke="#94a3b8" stroke-width="2" opacity="0.75"/>
+    <circle class="pulse" cx="566" cy="188" r="3.5" fill="#3b82f6"/>
+    <circle class="pulse pulse-d1" cx="566" cy="204" r="3.5" fill="#8b5cf6"/>
+    <circle class="pulse pulse-d2" cx="566" cy="220" r="3.5" fill="#22c55e"/>
+    <text x="594" y="258" text-anchor="middle" class="mono" font-size="10">Merge Queue</text>
+  </g>
+
+  <g class="float float-d1">
+    <rect x="708" y="166" width="60" height="76" rx="14" fill="#052e1a" stroke="#22c55e" stroke-width="1.4"/>
+    <path d="M 724 204 L 735 215 L 755 188" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="738" y="262" text-anchor="middle" class="mono" font-size="10">integration</text>
+  </g>
+
+  <g opacity="0.8">
+    <circle class="pulse" cx="92" cy="320" r="3" fill="#3b82f6"/>
+    <text x="104" y="324" class="mono" font-size="10">heartbeat</text>
+    <circle class="pulse pulse-d1" cx="206" cy="320" r="3" fill="#8b5cf6"/>
+    <text x="218" y="324" class="mono" font-size="10">watchdog</text>
+    <circle class="pulse pulse-d2" cx="318" cy="320" r="3" fill="#22c55e"/>
+    <text x="330" y="324" class="mono" font-size="10">human gate</text>
+  </g>
+</svg>
