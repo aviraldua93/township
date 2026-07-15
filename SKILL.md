@@ -1,3 +1,16 @@
+---
+name: township
+version: 0.2.0
+description: >
+  Coordinate multiple Copilot CLI worker tasks in parallel toward one goal using native
+  CLI primitives: a task ledger, isolated git worktrees per worker, a stall watchdog, and
+  a gated merge queue that merges only passing work into a local integration branch
+  (remote push / PR stay human-gated). Use when fanning out independent tasks across
+  parallel workers and integrating their results safely. Triggers include "township",
+  "run township", "coordinate workers", "fan out tasks", "parallel workers",
+  "orchestrate workers", and "merge queue".
+---
+
 # township
 
 A Copilot CLI skill for coordinating multiple workers with native CLI primitives. It uses neutral names: coordinator, worker, task, workspace, watchdog, and merge queue.
