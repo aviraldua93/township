@@ -46,8 +46,7 @@ class LocalCommandExecutor:
                 "status": "failed",
                 "exit_code": None,
                 "stdout": exc.stdout or "",
-                "stderr": (exc.stderr or "") + f"
-command timed out after {self.timeout_seconds} seconds",
+                "stderr": (exc.stderr or "") + f"\ncommand timed out after {self.timeout_seconds} seconds",
                 "command": command,
             }
         return {

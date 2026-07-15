@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-STATUSES = {"pending", "claimed", "in_progress", "blocked", "done"}
+STATUSES = {"pending", "claimed", "in_progress", "blocked", "done", "isolated"}
 DEFAULT_DB = Path(".township") / "ledger.db"
 
 
@@ -42,7 +42,7 @@ def connect(db_path: str | Path | None = None) -> sqlite3.Connection:
     return conn
 
 
-def init_db(conn: sqlite3.Connection) -> None:
+def _create_tasks_table(conn: sqlite3.Connection) -> None:
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS tasks (
@@ -50,14 +50,38 @@ def init_db(conn: sqlite3.Connection) -> None:
             title TEXT NOT NULL,
             description TEXT NOT NULL DEFAULT '',
             priority INTEGER NOT NULL DEFAULT 3,
-            status TEXT NOT NULL CHECK(status IN ('pending','claimed','in_progress','blocked','done')),
+            status TEXT NOT NULL CHECK(status IN ('pending','claimed','in_progress','blocked','done','isolated')),
             worker TEXT,
+            command TEXT,
+            gate TEXT,
+            result_json TEXT,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL,
             heartbeat_at TEXT
         )
         """
     )
+
+
+def init_db(conn: sqlite3.Connection) -> None:
+    existing = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tasks'").fetchone()
+    if existing and "isolated" not in (existing["sql"] or ""):
+        conn.execute("ALTER TABLE tasks RENAME TO tasks_old")
+        _create_tasks_table(conn)
+        conn.execute(
+            """
+            INSERT INTO tasks(id, title, description, priority, status, worker, created_at, updated_at, heartbeat_at)
+            SELECT id, title, description, priority, status, worker, created_at, updated_at, heartbeat_at
+            FROM tasks_old
+            """
+        )
+        conn.execute("DROP TABLE tasks_old")
+    else:
+        _create_tasks_table(conn)
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(tasks)").fetchall()}
+    for name in ("command", "gate", "result_json"):
+        if name not in columns:
+            conn.execute(f"ALTER TABLE tasks ADD COLUMN {name} TEXT")
     conn.commit()
 
 
@@ -65,21 +89,35 @@ def row_to_dict(row: sqlite3.Row | None) -> dict[str, Any] | None:
     return dict(row) if row is not None else None
 
 
-def add_task(conn: sqlite3.Connection, title: str, description: str = "", priority: int = 3) -> dict[str, Any]:
+def add_task(
+    conn: sqlite3.Connection,
+    title: str,
+    description: str = "",
+    priority: int = 3,
+    command: str | None = None,
+    gate: str | None = None,
+) -> dict[str, Any]:
     existing = conn.execute("SELECT id FROM tasks").fetchall()
     task_id = make_task_id(title, description, (row["id"] for row in existing))
     duplicate = conn.execute(
         "SELECT * FROM tasks WHERE title = ? AND description = ?", (title, description)
     ).fetchone()
     if duplicate:
+        if command is not None or gate is not None:
+            conn.execute(
+                "UPDATE tasks SET command = COALESCE(?, command), gate = COALESCE(?, gate) WHERE id = ?",
+                (command, gate, duplicate["id"]),
+            )
+            conn.commit()
+            return show_task(conn, duplicate["id"])
         return dict(duplicate)
     now = utc_now()
     conn.execute(
         """
-        INSERT INTO tasks(id, title, description, priority, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, 'pending', ?, ?)
+        INSERT INTO tasks(id, title, description, priority, status, command, gate, created_at, updated_at)
+        VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?)
         """,
-        (task_id, title, description, int(priority), now, now),
+        (task_id, title, description, int(priority), command, gate, now, now),
     )
     conn.commit()
     return show_task(conn, task_id)
@@ -125,6 +163,7 @@ def update_task(
     status: str | None = None,
     worker: str | None = None,
     heartbeat: bool = True,
+    result: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if status is not None and status not in STATUSES:
         raise ValueError(f"invalid status: {status}")
@@ -141,8 +180,28 @@ def update_task(
     if heartbeat:
         fields.append("heartbeat_at = ?")
         values.append(now)
+    if result is not None:
+        fields.append("result_json = ?")
+        values.append(json.dumps(result, sort_keys=True))
     values.append(task_id)
     conn.execute(f"UPDATE tasks SET {', '.join(fields)} WHERE id = ?", values)
+    conn.commit()
+    return show_task(conn, task_id)
+
+
+def requeue_task(conn: sqlite3.Connection, task_id: str, clear_worker: bool = True) -> dict[str, Any]:
+    show_task(conn, task_id)
+    now = utc_now()
+    if clear_worker:
+        conn.execute(
+            "UPDATE tasks SET status = 'pending', worker = NULL, updated_at = ?, heartbeat_at = NULL WHERE id = ?",
+            (now, task_id),
+        )
+    else:
+        conn.execute(
+            "UPDATE tasks SET status = 'pending', updated_at = ?, heartbeat_at = NULL WHERE id = ?",
+            (now, task_id),
+        )
     conn.commit()
     return show_task(conn, task_id)
 
@@ -169,6 +228,8 @@ def build_parser() -> argparse.ArgumentParser:
     add.add_argument("--title", required=True)
     add.add_argument("--desc", default="")
     add.add_argument("--priority", type=int, default=3)
+    add.add_argument("--command")
+    add.add_argument("--gate")
 
     claim = sub.add_parser("claim", help="Claim a task for a worker")
     claim.add_argument("id")
@@ -187,6 +248,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     assign = sub.add_parser("assign", help="Assign next pending task")
     assign.add_argument("--worker", required=True)
+
+    requeue = sub.add_parser("requeue", help="Move a task back to pending")
+    requeue.add_argument("id")
+    requeue.add_argument("--keep-worker", action="store_true")
     return parser
 
 
@@ -195,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     with connect(args.db) as conn:
         try:
             if args.command == "add":
-                print_json(add_task(conn, args.title, args.desc, args.priority))
+                print_json(add_task(conn, args.title, args.desc, args.priority, args.command, args.gate))
             elif args.command == "claim":
                 print_json(claim_task(conn, args.id, args.worker))
             elif args.command == "update":
@@ -206,6 +271,8 @@ def main(argv: list[str] | None = None) -> int:
                 print_json(show_task(conn, args.id))
             elif args.command == "assign":
                 print_json(assign_task(conn, args.worker))
+            elif args.command == "requeue":
+                print_json(requeue_task(conn, args.id, not args.keep_worker))
         except (KeyError, ValueError) as exc:
             print_json({"error": str(exc)})
             return 2
