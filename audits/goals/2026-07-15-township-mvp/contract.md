@@ -1,6 +1,6 @@
 # Goal — township-mvp
 
-State: active — 2026-07-15 13:38
+State: active — ledger verified — 2026-07-15 13:52
 
 ## 1. Objective
 Build `township`: a self-contained Copilot CLI skill that adapts Gas Town's multi-agent

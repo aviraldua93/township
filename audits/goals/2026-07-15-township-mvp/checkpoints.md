@@ -7,3 +7,10 @@
   NOT met (expected for a fresh build).
 - **Remaining:** ledger, watchdog, merge-queue, coordinator SKILL.md, final integration.
 - **Blocked?** no.
+
+## Checkpoint 1 — 2026-07-15 13:52
+- **Slice:** ledger CLI and Python API.
+- **Command results (evidence):** `python scripts\township_selfcheck.py` -> exit 0; output: `PASS ledger`; `SUMMARY PASS`.
+- **Verified?** yes.
+- **Remaining:** watchdog, merge-queue, worktree, coordinator SKILL.md, plugin.json, final integration.
+- **Blocked?** no.
