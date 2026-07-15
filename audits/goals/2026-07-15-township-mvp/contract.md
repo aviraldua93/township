@@ -1,6 +1,6 @@
 # Goal — township-mvp
 
-State: DONE — final validation passed — 2026-07-15 13:55
+State: CLEARED — MVP met; superseded by township-e2e (2026-07-15 13:57)
 
 ## 1. Objective
 Build `township`: a self-contained Copilot CLI skill that adapts Gas Town's multi-agent
@@ -67,3 +67,4 @@ after two consecutive failures on the same subsystem.
 - runtime: Python 3.12, git, gh (Windows)
 - Baseline 2026-07-15 13:38: greenfield repo, scripts/township_selfcheck.py does not yet
   exist -> stopping condition NOT met (expected for a fresh build).
+
