@@ -1,6 +1,6 @@
 # Goal — township-e2e (AUTOPILOT)
 
-State: active — checkpoint 5 install smoke complete (2026-07-15 14:08)
+State: DONE — township e2e stopping condition met (2026-07-15 14:08)
 
 ## 1. Objective
 Finish `township` end-to-end: turn the four verified subsystems (ledger, watchdog,

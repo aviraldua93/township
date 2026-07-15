@@ -43,3 +43,10 @@
 - **Verified?** yes.
 - **Remaining:** final validation checkpoint and DONE marker.
 - **Blocked?** no.
+
+## Checkpoint 6 — 2026-07-15 14:08
+- **Slice:** final validation and DONE marker.
+- **Evidence:** `python scripts\township_e2e.py` -> PASS resumability setup, PASS ledger final states, PASS merge and isolation, PASS idempotency, SUMMARY PASS. `python scripts\township_selfcheck.py` -> PASS ledger/watchdog/mergequeue/worktree, SUMMARY PASS. Plugin JSON version assertion passed for repo and installed copy. Banned scan command returned no matches. Installed SKILL.md exists and documents Live coordinator loop, `scripts\orchestrator.py`, and CLI reference.
+- **Verified?** yes; stopping condition met.
+- **Remaining:** none.
+- **Blocked?** no.
