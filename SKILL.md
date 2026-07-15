@@ -4,13 +4,13 @@ A Copilot CLI skill for coordinating multiple workers with native CLI primitives
 
 ## Live coordinator loop
 
-The live loop is implemented by `scripts/orchestrator.py` and is fully testable offline:
+The live loop is implemented by `scripts\orchestrator.py` and is fully testable offline:
 
 1. **Dispatch:** `run_town(...)` reads pending ledger tasks up to the concurrency limit.
-2. **Worktree:** each task gets a worker branch and git worktree through `scripts/worktree.py`.
+2. **Worktree:** each task gets a worker branch and git worktree through `scripts\worktree.py`.
 3. **Execute:** the configured executor runs the task in that worktree.
 4. **Heartbeat:** the ledger records `claimed`, `in_progress`, `heartbeat_at`, results, and final status.
-5. **Gate:** completed worker branches enter `scripts/mergequeue.py`; each task gate command runs locally.
+5. **Gate:** completed worker branches enter `scripts\mergequeue.py`; each task gate command runs locally.
 6. **Local merge:** passing candidates merge into a local `integration` branch created from the chosen base ref.
 7. **Isolation:** failing gates mark the task and queue entry `isolated`; the branch is not merged.
 8. **Resume:** rerunning the loop drains remaining actionable ledger rows and skips already merged or isolated work.
@@ -19,7 +19,7 @@ No network, remote push, pull request creation, or remote merge is part of the c
 
 ## Executor interface
 
-`scripts/executor.py` defines the worker executor protocol:
+`scripts\executor.py` defines the worker executor protocol:
 
 ```python
 run(task: dict, worktree_path: str | Path) -> dict
@@ -41,7 +41,7 @@ A future `CopilotAgentExecutor` is a coordinator-side adapter, not a pure Python
 
 ## Merge queue and gates
 
-The merge queue stores local candidates in `.township/mergequeue.json`. Gates are shell commands from the task record (`gate`, either one command or a JSON list). A nonzero gate isolates that task and processing continues with later candidates. Passing gates call the local merge function, which checks out or creates `integration` and runs a local git merge of the worker branch.
+The merge queue stores local candidates in `.township\mergequeue.json`. Gates are shell commands from the task record (`gate`, either one command or a JSON list). A nonzero gate isolates that task and processing continues with later candidates. Passing gates call the local merge function, which checks out or creates `integration` and runs a local git merge of the worker branch.
 
 ## Human gate for real side effects
 
@@ -49,9 +49,9 @@ Autopilot may create local worktrees, local branches, local commits, local queue
 
 ## Starting a township
 
-1. Register the workspace by keeping `.township/ledger.db` or `.township/mergequeue.json` with the repository when persistence is wanted.
-2. Add tasks to the ledger with `scripts/ledger.py add --command ...`.
-3. Run `scripts/orchestrator.py` with the target repo, ledger, base ref, and integration branch.
+1. Register the workspace by keeping `.township\ledger.db` or `.township\mergequeue.json` with the repository when persistence is wanted.
+2. Add tasks to the ledger with `scripts\ledger.py add --command ...`.
+3. Run `scripts\orchestrator.py` with the target repo, ledger, base ref, and integration branch.
 4. Inspect the ledger, worker branches, and local `integration` branch before any human-approved remote action.
 
 ## CLI reference
@@ -59,7 +59,7 @@ Autopilot may create local worktrees, local branches, local commits, local queue
 ### Ledger
 
 ```powershell
-python scripts\ledger.py --db .township\ledger.db add --title "Implement parser" --desc "Build parser slice" --priority 1 --command "python -c "open('parser.txt','w').write('done')""
+python scripts\ledger.py --db .township\ledger.db add --title "Implement parser" --desc "Build parser slice" --priority 1 --command "python -c \"open('parser.txt','w').write('done')\""
 python scripts\ledger.py --db .township\ledger.db claim tw-a1b2c3 --worker worker-1
 python scripts\ledger.py --db .township\ledger.db update tw-a1b2c3 --status in_progress
 python scripts\ledger.py --db .township\ledger.db requeue tw-a1b2c3
@@ -73,14 +73,14 @@ Statuses are `pending`, `claimed`, `in_progress`, `blocked`, `done`, and `isolat
 ### Executor
 
 ```powershell
-python scripts\executor.py --worktree C:\path	o\worktree --command "python -c "open('result.txt','w').write('ok')""
+python scripts\executor.py --worktree C:\path\to\worktree --command "python -c \"open('result.txt','w').write('ok')\""
 ```
 
 ### Orchestrator
 
 ```powershell
-python scripts\orchestrator.py --repo C:\path	oepo --db C:\path	oepo\.township\ledger.db --base main --integration integration --concurrency 2
-python scripts\orchestrator.py --repo C:\path	oepo --base main --max-tasks 1
+python scripts\orchestrator.py --repo C:\path\to\repo --db C:\path\to\repo\.township\ledger.db --base main --integration integration --concurrency 2
+python scripts\orchestrator.py --repo C:\path\to\repo --base main --max-tasks 1
 ```
 
 Use `--max-tasks` or `--max-cycles` only for test interruption/resume scenarios.
@@ -88,9 +88,9 @@ Use `--max-tasks` or `--max-cycles` only for test interruption/resume scenarios.
 ### Worktrees
 
 ```powershell
-python scripts\worktree.py --repo C:\path	oepo create tw-a1b2c3 --base main
-python scripts\worktree.py --repo C:\path	oepo list
-python scripts\worktree.py --repo C:\path	oepo remove tw-a1b2c3
+python scripts\worktree.py --repo C:\path\to\repo create tw-a1b2c3 --base main
+python scripts\worktree.py --repo C:\path\to\repo list
+python scripts\worktree.py --repo C:\path\to\repo remove tw-a1b2c3
 ```
 
 Worktrees live under `.township\worktrees\<task-id>` and branches are named `worker/<task-id>`.
@@ -106,19 +106,19 @@ python scripts\watchdog.py --db .township\ledger.db patrol --stale-minutes 30
 ### Merge queue
 
 ```powershell
-python scripts\mergequeue.py --queue .township\mergequeue.json enqueue tw-a1b2c3 --pr 42 --gate "python scripts	ownship_selfcheck.py"
+python scripts\mergequeue.py --queue .township\mergequeue.json enqueue tw-a1b2c3 --pr 42 --gate "python scripts\township_selfcheck.py"
 python scripts\mergequeue.py --queue .township\mergequeue.json process --dry-run
 ```
 
-The standalone merge queue CLI remains dry-run oriented. The real local merge function is wired by `scripts/orchestrator.py`.
+The standalone merge queue CLI remains dry-run oriented. The real local merge function is wired by `scripts\orchestrator.py`.
 
 ## Validation
 
 Run these commands before publishing changes:
 
 ```powershell
-python scripts	ownship_e2e.py
-python scripts	ownship_selfcheck.py
+python scripts\township_e2e.py
+python scripts\township_selfcheck.py
 python -c "import json;json.load(open('.claude-plugin/plugin.json'))"
 $pattern = ('jay'+'pete')+'|'+('jay'+'pete'+'z')+'|'+('g'+'brain')+'|'+('j'+'p-'); Get-ChildItem -Recurse -File -Exclude *.pyc | Select-String -Pattern $pattern -CaseSensitive:$false
 ```

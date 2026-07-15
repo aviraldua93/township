@@ -36,3 +36,10 @@
 - **Verified?** yes.
 - **Remaining:** install to local skills directory, smoke check, final validation.
 - **Blocked?** no.
+
+## Checkpoint 5 — 2026-07-15 14:08
+- **Slice:** local skill install to `C:\Users\aviraldua\.copilot\skills\township` and smoke check.
+- **Evidence:** full pre-smoke validation plus install copy; `Test-Path ...SKILL.md` -> True; `Select-String` found Live coordinator loop, `scripts\orchestrator.py`, and CLI reference; installed plugin JSON parsed.
+- **Verified?** yes.
+- **Remaining:** final validation checkpoint and DONE marker.
+- **Blocked?** no.
