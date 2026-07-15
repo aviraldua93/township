@@ -21,3 +21,10 @@
 - **Verified?** yes.
 - **Remaining:** merge-queue, worktree, coordinator SKILL.md, plugin.json, final integration.
 - **Blocked?** no.
+
+## Checkpoint 3 — 2026-07-15 13:53
+- **Slice:** merge queue with `enqueue`, `process`, dry-run merge behavior, and injectable gates.
+- **Command results (evidence):** `python scripts\township_selfcheck.py` -> exit 0; output: `PASS ledger`; `PASS watchdog`; `PASS mergequeue`; `SUMMARY PASS`.
+- **Verified?** yes.
+- **Remaining:** worktree, coordinator SKILL.md, plugin.json, final integration.
+- **Blocked?** no.

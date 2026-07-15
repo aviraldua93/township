@@ -68,8 +68,36 @@ def check_watchdog() -> None:
     assert_true(actions[0]["action"] in {"requeue", "escalate"}, "watchdog action must be recoverable")
 
 
+def check_mergequeue() -> None:
+    import mergequeue
+
+    calls: list[tuple[str, str]] = []
+    merged: list[str] = []
+
+    def fake_gate(gate: str, candidate: dict) -> int:
+        calls.append((candidate["task_id"], gate))
+        return 1 if gate == "fail" else 0
+
+    def fake_merge(candidate: dict) -> dict:
+        merged.append(candidate["task_id"])
+        return {"merged": candidate["task_id"]}
+
+    candidates = [
+        {"task_id": "tw-pass", "pr": 1, "gates": ["ok", "ok2"], "status": "queued"},
+        {"task_id": "tw-fail", "pr": 2, "gates": ["ok", "fail", "never"], "status": "queued"},
+        {"task_id": "tw-pass2", "pr": 3, "gates": [], "status": "queued"},
+    ]
+    processed = mergequeue.process_queue(candidates, fake_gate, fake_merge)
+    assert_true([item["task_id"] for item in processed] == ["tw-pass", "tw-fail", "tw-pass2"], "queue order changed")
+    assert_true(processed[0]["status"] == "merged", "passing candidate was not merged")
+    assert_true(processed[1]["status"] == "isolated", "failing candidate was not isolated")
+    assert_true(processed[2]["status"] == "merged", "queue did not continue after isolation")
+    assert_true(merged == ["tw-pass", "tw-pass2"], "merge calls mismatch")
+    assert_true(("tw-fail", "never") not in calls, "failed candidate should stop at failing gate")
+
+
 def main() -> int:
-    checks = [("ledger", check_ledger), ("watchdog", check_watchdog)]
+    checks = [("ledger", check_ledger), ("watchdog", check_watchdog), ("mergequeue", check_mergequeue)]
     failures: list[tuple[str, str]] = []
     for name, check in checks:
         try:
