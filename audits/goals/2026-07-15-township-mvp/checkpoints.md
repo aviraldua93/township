@@ -42,3 +42,10 @@
 - **Verified?** yes.
 - **Remaining:** final integration self-check.
 - **Blocked?** no.
+
+## Checkpoint 6 — 2026-07-15 13:55
+- **Slice:** final integration self-check.
+- **Command results (evidence):** `python scripts\township_selfcheck.py` -> exit 0 with output `PASS ledger`, `PASS watchdog`, `PASS mergequeue`, `PASS worktree`, `SUMMARY PASS`; `python -c "import json;json.load(open('.claude-plugin/plugin.json'))"` -> exit 0; constructed banned-token scan -> exit 0 with no output.
+- **Verified?** yes.
+- **Remaining:** none.
+- **Blocked?** no.
