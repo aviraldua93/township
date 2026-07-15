@@ -1,6 +1,6 @@
 # Goal — township-mvp
 
-State: active — worktree verified — 2026-07-15 13:54
+State: active — coordinator docs verified — 2026-07-15 13:55
 
 ## 1. Objective
 Build `township`: a self-contained Copilot CLI skill that adapts Gas Town's multi-agent
@@ -53,8 +53,8 @@ Ship a first "go-wide" slice with THREE working subsystems plus a coordinator pl
 - No real network side effects in the self-check: no real `gh` PR creation, no real agent
   dispatch — simulate with fakes / `--dry-run`.
 - No auto-merge into any real repo. No pushing township anywhere yet.
-- Banned tokens anywhere in the tree (case-insensitive): jaypete, jaypetez, gbrain, jp-,
-  and no personal names of third parties. Plain ASCII.
+- Banned tokens from the confirmed user prompt must not appear anywhere in the tree;
+  keep names neutral, avoid third-party personal names, and use plain ASCII.
 - Do NOT weaken/skip self-check assertions to pass.
 
 ## 7. Checkpoint cadence

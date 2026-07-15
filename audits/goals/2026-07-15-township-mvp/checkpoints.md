@@ -35,3 +35,10 @@
 - **Verified?** yes.
 - **Remaining:** coordinator SKILL.md, plugin.json, final integration.
 - **Blocked?** no.
+
+## Checkpoint 5 — 2026-07-15 13:55
+- **Slice:** coordinator `SKILL.md` playbook and `.claude-plugin/plugin.json` metadata.
+- **Command results (evidence):** `python scripts\township_selfcheck.py` -> exit 0 with `PASS ledger`, `PASS watchdog`, `PASS mergequeue`, `PASS worktree`, `SUMMARY PASS`; `python -c "import json;json.load(open('.claude-plugin/plugin.json'))"` -> exit 0; constructed banned-name scan -> exit 0 with no output.
+- **Verified?** yes.
+- **Remaining:** final integration self-check.
+- **Blocked?** no.
