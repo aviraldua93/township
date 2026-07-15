@@ -47,8 +47,29 @@ def check_ledger() -> None:
             restarted.close()
 
 
+def check_watchdog() -> None:
+    import watchdog
+    from datetime import datetime, timedelta, timezone
+
+    now = datetime(2026, 7, 15, 20, 0, tzinfo=timezone.utc)
+    stale = (now - timedelta(hours=2)).isoformat()
+    fresh = (now - timedelta(minutes=5)).isoformat()
+    actions = watchdog.patrol(
+        [
+            {"id": "tw-stale", "status": "in_progress", "worker": "worker-a", "heartbeat_at": stale},
+            {"id": "tw-fresh", "status": "in_progress", "worker": "worker-b", "heartbeat_at": fresh},
+            {"id": "tw-done", "status": "done", "worker": "worker-c", "heartbeat_at": stale},
+        ],
+        now=now,
+        stale_after=timedelta(minutes=30),
+    )
+    assert_true(len(actions) == 1, "watchdog should return exactly one stale action")
+    assert_true(actions[0]["task"] == "tw-stale", "watchdog flagged wrong task")
+    assert_true(actions[0]["action"] in {"requeue", "escalate"}, "watchdog action must be recoverable")
+
+
 def main() -> int:
-    checks = [("ledger", check_ledger)]
+    checks = [("ledger", check_ledger), ("watchdog", check_watchdog)]
     failures: list[tuple[str, str]] = []
     for name, check in checks:
         try:

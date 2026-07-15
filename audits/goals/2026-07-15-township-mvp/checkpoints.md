@@ -14,3 +14,10 @@
 - **Verified?** yes.
 - **Remaining:** watchdog, merge-queue, worktree, coordinator SKILL.md, plugin.json, final integration.
 - **Blocked?** no.
+
+## Checkpoint 2 — 2026-07-15 13:52
+- **Slice:** watchdog stall detector with pure `patrol()` and CLI.
+- **Command results (evidence):** `python scripts\township_selfcheck.py` -> exit 0; output: `PASS ledger`; `PASS watchdog`; `SUMMARY PASS`.
+- **Verified?** yes.
+- **Remaining:** merge-queue, worktree, coordinator SKILL.md, plugin.json, final integration.
+- **Blocked?** no.
