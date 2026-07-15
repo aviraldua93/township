@@ -8,3 +8,10 @@
 - **Remaining:** executor, orchestrator loop, watchdog/resume wiring, e2e test, SKILL.md
   live docs, install + smoke, final validation.
 - **Blocked?** no.
+
+## Checkpoint 1 — 2026-07-15 14:02
+- **Slice:** executor interface and offline LocalCommandExecutor.
+- **Evidence:** `python scripts\township_selfcheck.py; python -c "import json;json.load(open('.claude-plugin/plugin.json'))"` -> PASS ledger/watchdog/mergequeue/worktree, SUMMARY PASS, plugin JSON parsed.
+- **Verified?** yes for this slice; full e2e still pending.
+- **Remaining:** orchestrator loop, watchdog/resume/idempotency wiring, township_e2e.py, docs/version, install/smoke, final validation.
+- **Blocked?** no.

@@ -1,6 +1,6 @@
 # Goal — township-e2e (AUTOPILOT)
 
-State: active — 2026-07-15 13:57
+State: active — checkpoint 1 executor complete (2026-07-15 14:02)
 
 ## 1. Objective
 Finish `township` end-to-end: turn the four verified subsystems (ledger, watchdog,
