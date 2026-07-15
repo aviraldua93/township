@@ -5,6 +5,7 @@ import argparse
 import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -98,7 +99,7 @@ def _run_one(
 ) -> dict[str, Any]:
     task_id = str(task["id"])
     worker = f"worker-{task_id}"
-    with ledger.connect(db_path) as conn:
+    with closing(ledger.connect(db_path)) as conn:
         ledger.claim_task(conn, task_id, worker)
         ledger.update_task(conn, task_id, "in_progress", worker=worker)
     created = worktree.create_worktree(repo, task_id, base=base)
@@ -106,14 +107,14 @@ def _run_one(
     task["worktree_path"] = created["path"]
     task["branch"] = created["branch"]
     result = worker_executor.run(task, created["path"])
-    with ledger.connect(db_path) as conn:
+    with closing(ledger.connect(db_path)) as conn:
         ledger.update_task(conn, task_id, "in_progress", worker=worker, result=result)
     if result.get("status") != "done":
-        with ledger.connect(db_path) as conn:
+        with closing(ledger.connect(db_path)) as conn:
             ledger.update_task(conn, task_id, "blocked", worker=worker, result=result)
         return {"task_id": task_id, "status": "blocked", "result": result}
     commit_result = commit_worker_changes(created["path"], task)
-    with ledger.connect(db_path) as conn:
+    with closing(ledger.connect(db_path)) as conn:
         ledger.update_task(conn, task_id, "done", worker=worker, result={"executor": result, "commit": commit_result})
     return {
         "task_id": task_id,
@@ -125,7 +126,7 @@ def _run_one(
 
 
 def _apply_watchdog(db_path: Path, stale_minutes: int) -> list[dict[str, str]]:
-    with ledger.connect(db_path) as conn:
+    with closing(ledger.connect(db_path)) as conn:
         tasks = ledger.list_tasks(conn)
         actions = watchdog.patrol(tasks, stale_after=watchdog.timedelta(minutes=stale_minutes))
         for action in actions:
@@ -163,7 +164,7 @@ def _process_merges(
         lambda candidate: local_merge(repo, candidate, integration_branch, base),
     )
     mergequeue.save_queue(processed, queue_path)
-    with ledger.connect(db_path) as conn:
+    with closing(ledger.connect(db_path)) as conn:
         for candidate in processed:
             if candidate.get("status") == "isolated":
                 task = ledger.show_task(conn, candidate["task_id"])
@@ -205,12 +206,12 @@ def run_town(
     while True:
         cycles += 1
         all_watchdog_actions.extend(_apply_watchdog(db_path, stale_minutes))
-        with ledger.connect(db_path) as conn:
+        with closing(ledger.connect(db_path)) as conn:
             pending = ledger.list_tasks(conn, "pending")
             actionable = _actionable(conn)
         if not pending:
             last_queue = _process_merges(repo, q_path, db_path, integration_branch, base_ref, [])
-            with ledger.connect(db_path) as conn:
+            with closing(ledger.connect(db_path)) as conn:
                 actionable = _actionable(conn)
             if not actionable:
                 break
@@ -235,7 +236,7 @@ def run_town(
         last_queue = _process_merges(repo, q_path, db_path, integration_branch, base_ref, completed)
         if max_cycles is not None and cycles >= max_cycles:
             break
-    with ledger.connect(db_path) as conn:
+    with closing(ledger.connect(db_path)) as conn:
         final_tasks = ledger.list_tasks(conn)
     return {
         "cycles": cycles,

@@ -22,3 +22,10 @@
 - **Verified?** yes for subsystem compatibility; full township_e2e.py still pending.
 - **Remaining:** township_e2e.py, docs/version, install/smoke, final validation.
 - **Blocked?** no.
+
+## Checkpoint 3 — 2026-07-15 14:06
+- **Slice:** township_e2e.py covering merge, isolation, stalled-task requeue, idempotency, and resumability.
+- **Evidence:** `python scripts\township_e2e.py; python scripts\township_selfcheck.py; python -c "import json;json.load(open('.claude-plugin/plugin.json'))"` -> e2e PASS resumability setup/ledger final states/merge and isolation/idempotency/SUMMARY PASS; selfcheck SUMMARY PASS; plugin JSON parsed.
+- **Verified?** yes.
+- **Remaining:** SKILL.md live-loop docs, plugin version bump, install/smoke, final validation.
+- **Blocked?** no.
