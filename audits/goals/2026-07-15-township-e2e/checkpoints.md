@@ -29,3 +29,10 @@
 - **Verified?** yes.
 - **Remaining:** SKILL.md live-loop docs, plugin version bump, install/smoke, final validation.
 - **Blocked?** no.
+
+## Checkpoint 4 — 2026-07-15 14:06
+- **Slice:** SKILL.md live-loop documentation and plugin version 0.2.0.
+- **Evidence:** `python scripts\township_e2e.py; python scripts\township_selfcheck.py; python -c "import json; data=json.load(open('.claude-plugin/plugin.json')); assert data['version']=='0.2.0'"; Get-ChildItem ... Select-String ...` -> e2e SUMMARY PASS, selfcheck SUMMARY PASS, version assertion passed, banned scan empty.
+- **Verified?** yes.
+- **Remaining:** install to local skills directory, smoke check, final validation.
+- **Blocked?** no.

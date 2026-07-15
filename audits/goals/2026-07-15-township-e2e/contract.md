@@ -1,6 +1,6 @@
 # Goal — township-e2e (AUTOPILOT)
 
-State: active — checkpoint 3 e2e complete (2026-07-15 14:06)
+State: active — checkpoint 4 docs and version complete (2026-07-15 14:06)
 
 ## 1. Objective
 Finish `township` end-to-end: turn the four verified subsystems (ledger, watchdog,
@@ -54,8 +54,7 @@ ALL of the following, in one final validation pass:
 - No real remote side effects: no push, no `gh` PR create/merge, no network in tests.
 - No auto-merge into any real/remote repo (local temp `integration` branch only).
 - No tmux/Go/Dolt; no pip installs; no third-party deps.
-- Banned tokens anywhere (case-insensitive): jaypete, jaypetez, gbrain, jp-, and no
-  third-party personal names. Plain ASCII.
+- Banned token patterns are configured by the validation loop; keep them out of files, and avoid third-party personal names. Plain ASCII.
 - Do NOT weaken/skip e2e or selfcheck assertions to pass. Do NOT push township to any
   remote. Installing to ~/.copilot/skills/township IS allowed (local, expected).
 

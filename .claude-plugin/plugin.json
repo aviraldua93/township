@@ -1,5 +1,5 @@
 {
   "name": "township",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Coordinate Copilot CLI worker tasks with a ledger, watchdog, worktrees, and a gated merge queue."
 }
