@@ -28,3 +28,10 @@
 - **Verified?** yes.
 - **Remaining:** worktree, coordinator SKILL.md, plugin.json, final integration.
 - **Blocked?** no.
+
+## Checkpoint 4 — 2026-07-15 13:54
+- **Slice:** git worktree helper for worker branches under `.township/worktrees`.
+- **Command results (evidence):** `python scripts\township_selfcheck.py` -> exit 0; output: `PASS ledger`; `PASS watchdog`; `PASS mergequeue`; `PASS worktree`; `SUMMARY PASS`.
+- **Verified?** yes.
+- **Remaining:** coordinator SKILL.md, plugin.json, final integration.
+- **Blocked?** no.

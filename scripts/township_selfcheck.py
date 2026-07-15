@@ -96,8 +96,40 @@ def check_mergequeue() -> None:
     assert_true(("tw-fail", "never") not in calls, "failed candidate should stop at failing gate")
 
 
+def check_worktree() -> None:
+    import worktree
+
+    if shutil.which("git") is None:
+        print("SKIP worktree: git unavailable")
+        return
+    probe = subprocess.run(["git", "worktree", "list"], text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if probe.returncode != 0 and "worktree" in probe.stderr.lower() and "not a git command" in probe.stderr.lower():
+        print("SKIP worktree: git worktree unsupported")
+        return
+    with tempfile.TemporaryDirectory(prefix="township-worktree-") as tmp:
+        repo = Path(tmp) / "repo"
+        repo.mkdir()
+        subprocess.run(["git", "init"], cwd=repo, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        subprocess.run(["git", "config", "user.email", "selfcheck@example.invalid"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.name", "Self Check"], cwd=repo, check=True)
+        (repo / "README.txt").write_text("selfcheck\n", encoding="utf-8")
+        subprocess.run(["git", "add", "README.txt"], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-m", "init"], cwd=repo, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        created = worktree.create_worktree(repo, "tw-work", base="HEAD")
+        path = Path(created["path"])
+        assert_true(path.exists(), "worktree directory was not created")
+        listed = worktree.list_worktrees(repo)
+        assert_true(any(Path(item["path"]).resolve() == path.resolve() for item in listed), "worktree list did not include created tree")
+        metadata = repo / ".git" / "worktrees"
+        assert_true(metadata.exists() and any(metadata.iterdir()), "git worktree metadata missing")
+        worktree.remove_worktree(repo, "tw-work")
+        assert_true(not path.exists(), "worktree directory was not removed")
+        remaining_metadata = list(metadata.iterdir()) if metadata.exists() else []
+        assert_true(not remaining_metadata, "git worktree metadata was not pruned")
+
+
 def main() -> int:
-    checks = [("ledger", check_ledger), ("watchdog", check_watchdog), ("mergequeue", check_mergequeue)]
+    checks = [("ledger", check_ledger), ("watchdog", check_watchdog), ("mergequeue", check_mergequeue), ("worktree", check_worktree)]
     failures: list[tuple[str, str]] = []
     for name, check in checks:
         try:
